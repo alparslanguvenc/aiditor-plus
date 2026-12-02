@@ -13,7 +13,7 @@ import math
 import unicodedata
 from urllib.parse import quote
 from journal_templates import normalize_settings
-from page_furniture import page_value, revision_dates, short_authors
+from page_furniture import page_value, revision_dates, short_authors, titles_in_display_order
 from docx import Document
 from docx.oxml.ns import qn
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -31,20 +31,47 @@ _LATEX_ESCAPE = str.maketrans({
     '\\': r'\textbackslash{}',
 })
 
-def escape(text: str) -> str:
-    if not text:
-        return ''
+# Greek, math operators, arrows, letterlike and math alphanumeric symbols are
+# missing from the TeX Gyre text fonts; the unicode-math font has them.
+_MATH_GLYPHS = re.compile('[\u0370-\u03ff\u2100-\u214f\u2190-\u21ff\u2200-\u22ff\u27c0-\u27ef\u2a00-\u2aff'
+                          '\U0001d400-\U0001d7ff]+')
+_SCRIPT_TAG = re.compile(r'(</?su[bp]>)')
+SCRIPT_COMMANDS = {'sup': r'\textsuperscript{', 'sub': r'\textsubscript{'}
+
+
+def _escape_plain(text: str) -> str:
     escaped = text.translate(_LATEX_ESCAPE)
     for digit, subscript in enumerate('₀₁₂₃₄₅₆₇₈₉'):
         escaped = escaped.replace(subscript, rf'\textsubscript{{{digit}}}')
     for digit, superscript in enumerate('⁰¹²³⁴⁵⁶⁷⁸⁹'):
         escaped = escaped.replace(superscript, rf'\textsuperscript{{{digit}}}')
-    return escaped
+    return _MATH_GLYPHS.sub(lambda match: r'\ensuremath{' + match.group(0) + '}', escaped)
+
+
+def escape(text: str) -> str:
+    """Escape user text for LaTeX; <sup>…</sup> and <sub>…</sub> become real scripts."""
+    if not text:
+        return ''
+    if '<su' not in text:
+        return _escape_plain(text)
+    out, stack = [], []
+    for token in _SCRIPT_TAG.split(text):
+        if not token:
+            continue
+        match = re.fullmatch(r'<(/?)(su[bp])>', token)
+        if match and not match.group(1):
+            stack.append(match.group(2)); out.append(SCRIPT_COMMANDS[match.group(2)])
+        elif match and stack and stack[-1] == match.group(2):
+            stack.pop(); out.append('}')
+        else:
+            out.append(_escape_plain(token))
+    out.extend('}' for _ in stack)  # close tags the editor left open
+    return ''.join(out)
 
 
 _URL_RE = re.compile(r'https?://\S+', re.IGNORECASE)
 _TITLE_FOOTNOTE_MARKER_RE = re.compile(
-    r'(?:\s*(?:\*+|[†‡]+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+|'
+    r'(?:\s*(?:\*+|[†‡]+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+|<sup>[^<]{1,4}</sup>|'
     r'\\textsuperscript\{(?:\*+|\d+)\}))+\s*$'
 )
 
@@ -249,6 +276,20 @@ def _paragraph_text(paragraph) -> str:
             tag = child.tag
             if tag in _HIDDEN_TEXT_CONTAINERS:
                 continue
+            if tag == qn('m:oMath'):
+                parts.append(_omml_text(child))
+                continue
+            if tag == qn('w:r'):
+                align = child.find(qn('w:rPr') + '/' + qn('w:vertAlign'))
+                script = {'superscript': 'sup', 'subscript': 'sub'}.get(align.get(qn('w:val')) if align is not None else '')
+                if script:
+                    inner = len(parts)
+                    walk(child)
+                    text = ''.join(parts[inner:])
+                    del parts[inner:]
+                    if text.strip():
+                        parts.append(f'<{script}>{text}</{script}>')
+                    continue
             if tag == qn('w:sdt') and child.find(qn('w:sdtPr') + '/' + qn('w:showingPlcHdr')) is not None:
                 continue  # an empty content control still shows "Click here to enter text"
             if tag == qn('w:t'):
@@ -264,7 +305,70 @@ def _paragraph_text(paragraph) -> str:
                 walk(child)
 
     walk(paragraph._p)
-    return ''.join(parts)
+    return re.sub(r'</(su[bp])><\1>', '', ''.join(parts))
+
+
+def _omml_text(node) -> str:
+    """Linear text for a Word equation (OMML) with <sup>/<sub> markup.
+
+    Fractions become (a)/(b), roots √(…), n-ary operators keep their symbol.
+    This keeps formulas readable and editable; it is not a full math typesetter.
+    """
+    def m(name):
+        return qn('m:' + name)
+
+    def kids(element, name):
+        child = element.find(m(name))
+        return convert(child) if child is not None else ''
+
+    def group(text):
+        return text if len(text) <= 1 or re.fullmatch(r'[\w.]+', text) else '(' + text + ')'
+
+    def convert(element):
+        out = []
+        for child in element:
+            tag = child.tag
+            if tag == m('t') or tag == qn('w:t'):
+                out.append(child.text or '')
+            elif tag == m('sSup'):
+                out.append(kids(child, 'e') + '<sup>' + kids(child, 'sup') + '</sup>')
+            elif tag == m('sSub'):
+                out.append(kids(child, 'e') + '<sub>' + kids(child, 'sub') + '</sub>')
+            elif tag == m('sSubSup'):
+                out.append(kids(child, 'e') + '<sub>' + kids(child, 'sub') + '</sub><sup>' + kids(child, 'sup') + '</sup>')
+            elif tag == m('sPre'):
+                out.append('<sub>' + kids(child, 'sub') + '</sub><sup>' + kids(child, 'sup') + '</sup>' + kids(child, 'e'))
+            elif tag == m('f'):
+                out.append(group(kids(child, 'num')) + '/' + group(kids(child, 'den')))
+            elif tag == m('rad'):
+                degree = kids(child, 'deg')
+                out.append(('<sup>' + degree + '</sup>' if degree else '') + '√' + group(kids(child, 'e')))
+            elif tag == m('nary'):
+                symbol = child.find(m('naryPr') + '/' + m('chr'))
+                sub, sup = kids(child, 'sub'), kids(child, 'sup')
+                out.append((symbol.get(m('val')) if symbol is not None else '∫')
+                           + ('<sub>' + sub + '</sub>' if sub else '') + ('<sup>' + sup + '</sup>' if sup else '')
+                           + kids(child, 'e'))
+            elif tag == m('d'):
+                props = child.find(m('dPr'))
+                def char(name, default):
+                    node = props.find(m(name)) if props is not None else None
+                    return node.get(m('val'), '') if node is not None else default
+                items = [convert(item) for item in child.findall(m('e'))]
+                out.append(char('begChr', '(') + char('sepChr', '|').join(items) + char('endChr', ')'))
+            elif tag == m('limLow'):
+                out.append(kids(child, 'e') + '<sub>' + kids(child, 'lim') + '</sub>')
+            elif tag == m('limUpp'):
+                out.append(kids(child, 'e') + '<sup>' + kids(child, 'lim') + '</sup>')
+            elif tag == m('eqArr'):
+                out.append('; '.join(convert(item) for item in child.findall(m('e'))))
+            elif tag.endswith('Pr'):
+                continue  # formatting properties carry no text
+            else:
+                out.append(convert(child))
+        return ''.join(out)
+
+    return re.sub(r'</(su[bp])><\1>', '', convert(node))
 
 
 def _para_text(para) -> str:
@@ -1374,6 +1478,10 @@ def extract_form_data_from_docx(file_bytes: bytes) -> tuple[dict, list[dict]]:
 
     for section in result['sections']:
         section['content'] = '\n\n'.join(section.pop('_paragraphs'))
+    # The body's language decides which title is the main one on the cover.
+    body_sample = ' '.join(section['content'] for section in result['sections'])[:4000]
+    if body_sample.strip():
+        result['cover']['language'] = 'en' if _turkish_score(body_sample) < 0 else 'tr'
 
     # If no headings exist at all, retain unclaimed prose as a generic body
     # instead of mistaking it for a template section or silently dropping it.
@@ -2534,6 +2642,7 @@ def generate_latex_from_form(data: dict, figure_file_bytes: dict,
     """
     # ── Validated journal preferences ──
     js          = normalize_settings(journal_settings)
+    data        = titles_in_display_order(data, js)
     english_only      = bool(js.get('english_only', False))
     jname_tr, jname_en = _journal_names_for_output(js, english_only)
     font_name   = js.get('font_family', 'texgyrepagella')

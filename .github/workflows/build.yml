@@ -120,6 +120,8 @@ jobs:
           body: |
             Akademik dergi editörlerinin işlerini kolaylaştırmak için kâr amacı güdülmeden geliştirilen, MIT lisanslı açık kaynak uygulama.
 
+            2.4.5: Word'deki üst/alt simgeler ve denklem düzenleyicisiyle yazılmış formüller içe aktarımda korunur, PDF ve Word'de üst/alt simge olarak yazılır. İki dilli kutulu kapak Word'de de Sıkı/Çok sıkı yerleşimle tek sayfaya sığar. Kapak bilgilerine Makale dili eklendi: İngilizce makalelerde İngilizce başlık ana başlık olur.
+
             2.4.4: Türkçe makalelerin PDF çıktısında tablo ve şekil başlıkları “Tablo 1.” / “Şekil 1.” olarak yazılır. Word'ün Resim Yazısı Ekle ile oluşturulan bölüm numaralı başlıklar (“Tablo 2.1”) ve Çizelge, Resim, Görsel, Grafik etiketleri de tanınır.
 
             2.4.3: Makale Word dosyasındaki DOI (“DOI: 10…” veya doi.org bağlantısı) içe aktarımda DOI alanına yazılır ve önerilen atıfa eklenir; DOI yoksa uyarı gösterilir. Önerilen atıfta dergi adından sonra virgül eklendi, boş cilt/sayı “x” olarak görünmez. Yeni ayarlar: PDF'te satır sonunda kelime bölmeyi kapatma ve sorumlu yazar satırında yalnızca ad ve e-posta gösterme.

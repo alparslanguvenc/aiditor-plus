@@ -143,6 +143,7 @@ body::before {
   border:1.5px dashed #9fc6bf; background:#f9fdfc; border-radius:11px; color:var(--teal-dark);
   width:100%; padding:7px; font-size:.88rem; transition:all .2s; cursor:pointer;
 }
+.title-fields { display:flex; flex-direction:column; }
 .revision-list { display:flex; flex-wrap:wrap; gap:.5rem; }
 .revision-list:not(:empty) { margin-bottom:.35rem; }
 .revision-row { display:flex; align-items:center; gap:.3rem; width:11rem; }
@@ -402,13 +403,23 @@ textarea { resize:vertical; }
     <i class="bi bi-chevron-down chevron"></i>
   </div>
   <div class="card-body" id="b-cover">
-    <div class="mb-2">
-      <label class="lbl">Türkçe Başlık</label>
+    <div class="mb-2" style="max-width:390px">
+      <label class="lbl" for="c-language">Makale dili</label>
+      <select class="form-select form-select-sm" id="c-language" aria-describedby="c-language-help">
+        <option value="tr" selected>Türkçe makale</option>
+        <option value="en">İngilizce makale</option>
+      </select>
+    </div>
+    <div class="text-muted mb-2" id="c-language-help" style="font-size:.73rem">Ana başlık makalenin yazıldığı dildeki başlıktır. Her başlığı kendi dilinin alanına yazın; İngilizce bir makalede “İngilizce makale”yi seçtiğinizde İngilizce başlık ana başlık, Türkçe başlık ikinci başlık olur.</div>
+    <div class="title-fields" id="title-fields">
+    <div class="mb-2" id="tr-title-field">
+      <label class="lbl" for="c-tr-title" id="lbl-tr-title">Türkçe Başlık</label>
       <input class="form-control" id="c-tr-title" placeholder="Makalenin Türkçe başlığı">
     </div>
-    <div class="mb-2">
-      <label class="lbl">İngilizce Başlık (Title)</label>
+    <div class="mb-2" id="en-title-field">
+      <label class="lbl" for="c-en-title" id="lbl-en-title">İngilizce Başlık (Title)</label>
       <input class="form-control" id="c-en-title" placeholder="Article title in English">
+    </div>
     </div>
     <div class="mb-3">
       <label class="lbl" for="c-short-title">Kısa Başlık <small class="text-muted">(üst bilgide kullanılır)</small></label>
@@ -699,6 +710,7 @@ async function applyDocxImport(data, importKey, filename, notify = true) {
   document.getElementById('c-tr-title').value = cover.tr_title || '';
   document.getElementById('c-en-title').value = cover.en_title || '';
   if (cover.article_type) document.getElementById('c-article-type').value = cover.article_type;
+  if (cover.language) { document.getElementById('c-language').value = cover.language; updateTitleLanguage(); }
   // A DOI typed by the editor wins over one found in the manuscript.
   if (cover.doi && !document.getElementById('c-doi').value.trim()) document.getElementById('c-doi').value = cover.doi;
 
@@ -1410,6 +1422,14 @@ function blockText(node) {
     if (current.nodeType === Node.TEXT_NODE) { parts.push(current.nodeValue || ''); return; }
     if (current.nodeType !== Node.ELEMENT_NODE) return;
     if (current.tagName === 'BR') { parts.push('\n'); return; }
+    // Keep Word superscripts/subscripts (formulas, footnote marks) as <sup>/<sub> markup.
+    const align = (current.style && current.style.verticalAlign) || '';
+    const script = current.tagName === 'SUP' || align === 'super' ? 'sup' : current.tagName === 'SUB' || align === 'sub' ? 'sub' : '';
+    if (script) {
+      const inner = blockText(current);
+      if (inner) parts.push(`<${script}>${inner}</${script}>`);
+      return;
+    }
     const isBlock = ['P','DIV','LI'].includes(current.tagName);
     if (isBlock && parts.length && !parts[parts.length-1].endsWith('\n')) parts.push('\n');
     [...current.childNodes].forEach(walk);
@@ -1864,12 +1884,13 @@ function lastParagraph(text) {
 
 function handleSectionPaste(event, uid) {
   const html = event.clipboardData.getData('text/html');
-  if (!html || !/<table[\s>]/i.test(html)) return;
+  const hasScripts = /<su[bp][\s>]|vertical-align:\s*(?:super|sub)/i.test(html || '');
+  if (!html || (!/<table[\s>]/i.test(html) && !hasScripts)) return;
   let items;
   try { items = richClipboardItems(html); }
   catch (error) { event.preventDefault(); showToast(error.message); return; }
   const tables = items.filter(item => item.type === 'table');
-  if (!tables.length) return;
+  if (!tables.length && !hasScripts) return;
   event.preventDefault();
 
   const textarea = event.currentTarget;
@@ -1903,7 +1924,7 @@ function handleSectionPaste(event, uid) {
   textarea.setSelectionRange(caret, caret);
   textarea.dispatchEvent(new Event('input', {bubbles:true}));
 
-  showToast(`${tables.length} tablo, “${section}” bölümünde metindeki konumlarına yerleştirildi.`);
+  if (tables.length) showToast(`${tables.length} tablo, “${section}” bölümünde metindeki konumlarına yerleştirildi.`);
 }
 
 // ═══════════════════════════════════════════════════
@@ -1920,6 +1941,17 @@ function moveEl(id, dir) {
   updateSectionDropdowns();
   announceSectionOrder(el);
 }
+
+// The main title is the one in the article's language; show it first and say so.
+function updateTitleLanguage() {
+  const english = document.getElementById('c-language').value === 'en';
+  document.getElementById('lbl-tr-title').textContent = 'Türkçe Başlık · ' + (english ? 'ikinci başlık' : 'ana başlık');
+  document.getElementById('lbl-en-title').textContent = 'İngilizce Başlık (Title) · ' + (english ? 'ana başlık' : 'ikinci başlık');
+  document.getElementById('en-title-field').style.order = english ? '0' : '1';
+  document.getElementById('tr-title-field').style.order = english ? '1' : '0';
+}
+document.getElementById('c-language').addEventListener('change', updateTitleLanguage);
+updateTitleLanguage();
 
 // Revision dates are edited as a list and stored one per line in #c-revisions.
 function syncRevisionDates() {
@@ -1965,6 +1997,7 @@ function renderRevisionDates() {
 function collectFormData() {
     return {
       cover: {
+        language:     document.getElementById('c-language').value,
         tr_title:     document.getElementById('c-tr-title').value.trim(),
         en_title:     document.getElementById('c-en-title').value.trim(),
         year:         document.getElementById('c-year').value.trim() || '2026',

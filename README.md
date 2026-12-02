@@ -21,6 +21,13 @@ macOS 13 veya üzerinde Mac'inize uygun DMG'yi açıp (Elma menüsü → Bu Mac 
 
 **macOS'ta ilk açılış:** Uygulama Apple noter onayına sahip olmadığından macOS ilk açılışı engeller. macOS 15 ve sonrasında **Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç**, macOS 13–14'te uygulamaya **Control+tıklayıp → Aç** yolunu izleyin; bu yalnızca bir kez gerekir. Ayrıntılı adımlar kurulum diskindeki *İlk Açılış – Okuyun* dosyasında ve [kullanım kılavuzunda](docs/KULLANIM_KILAVUZU.md#2-kurulum) yer alır. Uygulama yine açılmazsa hatayı bir uyarıyla bildirir ve ayrıntıları `~/Library/Logs/AI-ditor Plus/aiditor-plus.log` dosyasına yazar.
 
+## 2.4.5 düzeltmesi
+
+- **Formüller:** Word'deki üst/alt simgeler (σ², Rₜ) ve denklem düzenleyicisiyle yazılmış formüller içe aktarımda kayboluyor ya da düz metne dönüşüyordu. Artık korunuyor ve PDF ile Word çıktısında üst/alt simge olarak yazılıyor; Yunan harfleri ve matematik sembolleri PDF'te matematik yazı tipiyle basılıyor.
+- **Word'de tek sayfalık kapak:** İki dilli kutulu kapak Word çıktısında *Sıkı/Çok sıkı* yerleşimi uygulamadığı için uzun özetlerde ikinci sayfaya taşıyordu; artık yazı ve boşluklar küçülüyor.
+- **Makale dili:** Kapak bilgilerine *Makale dili* seçimi eklendi. İngilizce makalelerde İngilizce başlık ana başlık olur; Word içe aktarımı dili metinden belirler. Başlık alanlarının etiketleri hangisinin ana başlık olduğunu gösterir.
+- **PDF'te yazı tipi:** PDF'i Acrobat'ta düzeltirken aynı yazı tipini kullanmak için ücretsiz TeX Gyre yazı tiplerini kurmanız gerekir; ayrıntılar kılavuzun SSS bölümünde.
+
 ## 2.4.4 düzeltmesi
 
 - **Türkçe tablo ve şekil etiketleri:** Türkçe makalelerin PDF (LaTeX) çıktısında başlıklar “Table 1.” / “Figure 1.” yerine “Tablo 1.” / “Şekil 1.” olarak yazılır. “Yalnızca İngilizce” modunda Table/Figure kullanılır. Word çıktısı zaten Türkçe etiket kullanıyordu.
