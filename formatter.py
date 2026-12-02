@@ -663,7 +663,8 @@ def extract_from_docx(file_bytes: bytes) -> dict:
 
 # ── Structured DOCX import for the form UI ───────────────────────────────────
 _CAPTION_RE = re.compile(
-    r'^\s*(tablo|table|şekil|sekil|figure|fig\.?)\s+(\d+)\s*[:.\-–—]?\s*(.*)$',
+    # Word's Insert Caption labels (incl. Turkish "Çizelge") and chapter numbers such as "2.1".
+    r'^\s*(tablo|table|çizelge|cizelge|şekil|sekil|figure|fig\.?|resim|görsel|grafik)\s+(\d+(?:[.\-–]\d+)*)\s*[:.\-–—]?\s*(.*)$',
     re.IGNORECASE,
 )
 
@@ -682,10 +683,10 @@ def _caption_info(text: str) -> dict | None:
     if re.match(r'^(?:shows?|göre|görüldüğü|bahsedildiği)\b', caption, re.IGNORECASE):
         return None
     prefix = match.group(1).lower().rstrip('.')
-    is_table = prefix in {'tablo', 'table'}
+    is_table = prefix in {'tablo', 'table', 'çizelge', 'cizelge'}
     return {
         'kind': 'table' if is_table else 'figure',
-        'lang': 'tr' if prefix in {'tablo', 'şekil', 'sekil'} else 'en',
+        'lang': 'en' if prefix in {'table', 'figure', 'fig'} else 'tr',
         'number': match.group(2),
         'caption': caption,
     }
@@ -2881,7 +2882,8 @@ def generate_latex_from_form(data: dict, figure_file_bytes: dict,
 % ── Caption format ──
 \captionsetup{font={small,bf},labelsep=period,justification=centering,skip=4pt}
 \captionsetup[table]{position=top}
-
+""" + ('' if english_only else '% No babel/polyglossia is loaded, so name the caption labels in Turkish.\n'
+       '\\renewcommand{\\tablename}{Tablo}\n\\renewcommand{\\figurename}{Şekil}\n') + r"""
 % ── Footnote format ──
 \renewcommand{\footnoterule}{\kern-3pt\hrule width 2cm height 0.4pt\kern 2.6pt}
 \setlength{\footnotesep}{4pt}

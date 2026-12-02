@@ -1,5 +1,10 @@
 # Sürüm geçmişi
 
+## 2.4.4 — 2026-12-02
+
+- **Türkçe tablo/şekil etiketleri (PDF):** LaTeX çıktısında dil paketi yüklenmediği için tablo ve şekil başlıkları Türkçe makalelerde de “Table”/“Figure” etiketiyle yazılıyordu. Türkçe makalelerde `\tablename`/`\figurename` artık “Tablo”/“Şekil”; “Yalnızca İngilizce” modunda varsayılan etiketler kullanılır.
+- **Word resim yazıları:** Word'ün *Resim Yazısı Ekle* özelliğiyle (SEQ alanı) oluşturulan başlıklar tanınmaya devam eder. Bölüm numaralı başlıklar (“Tablo 2.1”) artık doğru okunur, *Çizelge* (tablo) ile *Resim/Görsel/Grafik* (şekil) etiketleri tanınır. Şekil/tablo numarasında nokta kullanılabilir.
+
 ## 2.4.3 — 2026-11-11
 
 - **DOI içe aktarma:** Word içe aktarma artık makalenin baş kısmında (ilk bölüm başlığından önce) veya ilk sayfa üst/alt bilgisinde “DOI:” etiketiyle ya da doi.org bağlantısıyla yazılmış DOI'yi DOI alanına aktarır. Metin ve kaynakçadaki DOI'ler alınmaz; elle girilmiş DOI korunur. DOI alanı boşsa çıktı panelinde önerilen atıfta DOI olmadığı bildirilir.
