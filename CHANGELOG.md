@@ -1,5 +1,12 @@
 # Sürüm geçmişi
 
+## 2.4.5 — 2026-12-02
+
+- **Üst/alt simgeler ve Word denklemleri:** Word içe aktarma, karakter biçimi olarak verilmiş üst/alt simgeleri düz metne çeviriyor (σ² → “σ2”), denklem düzenleyicisiyle (OMML) yazılmış formülleri ise tamamen atlıyordu. Üst/alt simgeler artık `<sup>`/`<sub>` işaretleriyle korunur; OMML denklemleri kesir, üs/alt simge, kök, toplam/integral ve parantezleri koruyan doğrusal metne çevrilir. Word'den yapıştırılan metinde de üst/alt simge korunur. LaTeX'te `\textsuperscript`/`\textsubscript`, Word'de gerçek üst/alt simge olarak yazılır. Metin yazı tiplerinde bulunmayan Yunan harfleri ve matematik sembolleri LaTeX'te matematik yazı tipiyle (`\ensuremath`) basılır.
+- **Word'de iki dilli kutulu kapak:** *Sıkı/Çok sıkı* (ve otomatik sıkılaştırma) Word çıktısında yazı boyutu, boşluk ve satır aralığını küçültür; uzun özetli kapaklar Microsoft Word'de tek sayfada kalır.
+- **Makale dili:** Kapak bilgilerine `language` (Türkçe/İngilizce) eklendi. İngilizce makalelerde İngilizce başlık ana başlık, Türkçe başlık ikinci başlık olarak yazılır; Word içe aktarımı metnin dilinden seçimi yapar. Başlık alanlarının etiketleri ve sırası seçime göre değişir. Yalnızca İngilizce dergiler etkilenmez.
+- **Belgeler:** PDF'te Acrobat ile düzeltme yaparken yazı tipi uyuşmazlığı için TeX Gyre yazı tiplerinin kurulması anlatıldı.
+
 ## 2.4.4 — 2026-12-02
 
 - **Türkçe tablo/şekil etiketleri (PDF):** LaTeX çıktısında dil paketi yüklenmediği için tablo ve şekil başlıkları Türkçe makalelerde de “Table”/“Figure” etiketiyle yazılıyordu. Türkçe makalelerde `\tablename`/`\figurename` artık “Tablo”/“Şekil”; “Yalnızca İngilizce” modunda varsayılan etiketler kullanılır.

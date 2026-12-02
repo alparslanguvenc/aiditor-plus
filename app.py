@@ -31,7 +31,7 @@ from page_furniture import TOKENS, RUNNING_DEFAULTS
 from docx_export import generate_docx_from_form, DOCX_MIME
 from formatter import generate_latex_from_form, extract_form_data_from_docx, _normalize_table_model
 
-APP_VERSION = '2.4.4'
+APP_VERSION = '2.4.5'
 
 
 def resource_path(relative_path):
@@ -185,6 +185,8 @@ def validate_form(data, draft=False):
         raise ValueError('DOI geçersiz. Örnek: 10.1234/dergi.2026.001')
     if not draft and 'doi' in cov:
         cov['doi'] = doi
+    if not draft and cov.get('language', 'tr') not in {'tr', 'en', ''}:
+        raise ValueError('Makale dili Türkçe veya İngilizce olmalıdır.')
     for field in ('start_page', 'end_page'):
         value = cov.get(field, '')
         if not draft and value and value != 'xxx' and (not value.isdigit() or not 1 <= int(value) <= 99999):

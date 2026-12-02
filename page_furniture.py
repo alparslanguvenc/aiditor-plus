@@ -81,6 +81,15 @@ def page_range(cov: dict) -> str:
     return start + '–' + (end or LAST_PAGE)
 
 
+def titles_in_display_order(data: dict, settings: dict) -> dict:
+    """Templates show cover['tr_title'] as the main title. For an English article
+    in a bilingual journal the English title is the main one, so swap them."""
+    cov = data.get('cover', {})
+    if settings.get('english_only') or cov.get('language') != 'en':
+        return data
+    return {**data, 'cover': {**cov, 'tr_title': cov.get('en_title', ''), 'en_title': cov.get('tr_title', '')}}
+
+
 def article_values(data: dict, settings: dict) -> dict:
     cov = data.get('cover', {})
     english = settings.get('english_only', False)

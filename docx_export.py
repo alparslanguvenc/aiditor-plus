@@ -18,7 +18,7 @@ from formatter import (_cover_profile, _english_label, _normalize_table_model, _
                        _numbered_section_title, _parse_table_rows, turkish_sort_key)
 from journal_templates import normalize_settings
 from citation_links import CitationIndex
-from page_furniture import (LAST_PAGE, article_values, block_height_cm, citation_text, page_value,
+from page_furniture import (LAST_PAGE, titles_in_display_order, article_values, block_height_cm, citation_text, page_value,
                             resolved_parts, revision_dates, running_slots, text_parts)
 
 DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -51,30 +51,46 @@ def _paragraph(container, text='', *, size=None, bold=False, italic=False, color
     return p
 
 
-def _text(p, text, *, size=None, bold=False, italic=False, color=None):
+def _text(p, text, *, size=None, bold=False, italic=False, color=None, script=None):
     """Keep plain prose and URLs editable; URLs also receive Word relationships."""
+    if script is None and '<su' in text:
+        # <sup>…</sup> / <sub>…</sub> from imported formulas become real Word scripts.
+        stack = []
+        for token in re.split(r'(</?su[bp]>)', text):
+            match = re.fullmatch(r'<(/?)(su[bp])>', token)
+            if match and not match.group(1):
+                stack.append(match.group(2))
+            elif match and stack and stack[-1] == match.group(2):
+                stack.pop()
+            elif token:
+                _text(p, token, size=size, bold=bold, italic=italic, color=color, script=stack[-1] if stack else '')
+        return
     if LAST_PAGE in text:
         for kind, part in text_parts(text):
             if kind == 'lastpage':
                 _field(p, ' PAGEREF ' + LAST_PAGE_BOOKMARK + ' ', '…', size)
             else:
-                _text(p, part, size=size, bold=bold, italic=italic, color=color)
+                _text(p, part, size=size, bold=bold, italic=italic, color=color, script=script)
         return
     position = 0
     for match in re.finditer(r'https?://[^\s<>]+', text):
-        _run(p, text[position:match.start()], size, bold, italic, color)
+        _run(p, text[position:match.start()], size, bold, italic, color, script)
         url = match.group(0).rstrip('.,;)')
         link = OxmlElement('w:hyperlink')
         link.set(qn('r:id'), p.part.relate_to(url, RT.HYPERLINK, is_external=True))
-        run = _run(p, url, size, bold, italic, color or '245F91')
+        run = _run(p, url, size, bold, italic, color or '245F91', script)
         link.append(run._r)
         p._p.append(link)
         position = match.start() + len(url)
-    _run(p, text[position:], size, bold, italic, color)
+    _run(p, text[position:], size, bold, italic, color, script)
 
 
-def _run(p, text, size=None, bold=False, italic=False, color=None):
+def _run(p, text, size=None, bold=False, italic=False, color=None, script=None):
     run = p.add_run(text)
+    if script == 'sup':
+        run.font.superscript = True
+    elif script == 'sub':
+        run.font.subscript = True
     if size:
         run.font.size = Pt(float(size))
     run.bold, run.italic = bold, italic
@@ -298,7 +314,7 @@ def _setup(doc, settings, data):
         normal.paragraph_format.line_spacing = 1
         doc.styles['Heading 1'].font.size = Pt(12)
         doc.styles['Heading 1'].paragraph_format.space_before = Pt(12)
-    doc.core_properties.title = values['baslik']
+    doc.core_properties.title = re.sub(r'</?su[bp]>', '', values['baslik'])
     doc.core_properties.author = '; '.join(a.get('name', '') for a in data.get('authors', []))
     doc.core_properties.subject = values['dergi']
     doc.core_properties.comments = ''
@@ -492,6 +508,13 @@ def _scholarly_cover(doc, data, settings, assets):
 def _bilingual_panel_cover(doc, data, settings, assets):
     """Identity-free adaptation of the supplied bilingual journal cover."""
     cov, abstract = data.get('cover', {}), data.get('abstract', {})
+    # "Sıkı"/"Çok sıkı" (and dense automatic fitting) shrink type and spacing so
+    # the cover stays on one page in Word too, as adjustbox does in LaTeX.
+    density = {'auto': 1.0, 'compact': 0.9, 'dense': 0.8}[_cover_profile(data, settings)['mode']]
+    def z(value):
+        return max(1, round(value * density * 2) / 2)
+    def sp(value):
+        return round(value * density)
     english = settings['english_only']
     values = article_values(data, settings)
     accent = settings['accent_color'].lstrip('#')
@@ -501,26 +524,26 @@ def _bilingual_panel_cover(doc, data, settings, assets):
     if assets.get('logo') and settings['show_logo']:
         _picture(logo_cell.paragraphs[0], assets['logo'], max_width_cm=2.4,
                  max_height_cm=settings['logo_height_cm'])
-    _cell_style(name_cell, fill=pale_accent, padding=110)
+    _cell_style(name_cell, fill=pale_accent, padding=round(110 * density))
     name = values['dergi']
     if name:
-        _paragraph(name_cell, name, size=12, bold=True, align='center', after=0)
+        _paragraph(name_cell, name, size=z(12), bold=True, align='center', after=sp(0))
     if settings['journal_name_en'] and not english and settings['journal_name_en'] != name:
-        _paragraph(name_cell, settings['journal_name_en'], size=9, align='center', after=0)
+        _paragraph(name_cell, settings['journal_name_en'], size=z(9), align='center', after=sp(0))
     if settings['journal_url']:
-        _paragraph(name_cell, settings['journal_url'], size=8, align='center', after=0)
+        _paragraph(name_cell, settings['journal_url'], size=z(8), align='center', after=sp(0))
     _compact_cell(logo_cell); _compact_cell(name_cell)
-    rule = _paragraph(doc, size=1, after=12)
+    rule = _paragraph(doc, size=z(1), after=sp(12))
     border = _element('pBdr'); border.append(_element('bottom', val='single', sz=5, color='333333'))
     rule._p.get_or_add_pPr().append(border)
     title = (cov.get('en_title') or cov.get('tr_title') or '') if english else (cov.get('tr_title') or cov.get('en_title') or '')
     _paragraph(doc, title + (' *' if cov.get('title_note') else ''), style='Title',
-               size=15, bold=True, align='center', before=10, after=2, keep=True)
+               size=z(15), bold=True, align='center', before=sp(10), after=sp(2), keep=True)
     if not english and cov.get('en_title') and cov['en_title'] != title:
-        _paragraph(doc, cov['en_title'], style='Subtitle', size=12, align='center', after=14, keep=True)
+        _paragraph(doc, cov['en_title'], style='Subtitle', size=z(12), align='center', after=sp(14), keep=True)
     authors = [a for a in data.get('authors', []) if a.get('name', '').strip()]
     if authors:
-        p = _paragraph(doc, align='center', after=5, keep=True)
+        p = _paragraph(doc, align='center', after=sp(5), keep=True)
         for index, author in enumerate(authors):
             if index:
                 _run(p, ', ', 11)
@@ -530,10 +553,10 @@ def _bilingual_panel_cover(doc, data, settings, assets):
         for index, author in enumerate(authors):
             affiliation = ' · '.join(str(author.get(key, '')).strip() for key in ('title', 'affiliation') if str(author.get(key, '')).strip())
             if affiliation:
-                _paragraph(doc, str(index + 1) + ' ' + affiliation, size=9, italic=True, align='center', after=2)
+                _paragraph(doc, str(index + 1) + ' ' + affiliation, size=z(9), italic=True, align='center', after=sp(2))
     if settings['citation_position'] == 'below_authors':
-        _citation_paragraph(doc, data, settings, size=8.5, align='justify', before=6, after=2)
-    rule = _paragraph(doc, size=1, after=8)
+        _citation_paragraph(doc, data, settings, size=z(8.5), align='justify', before=sp(6), after=sp(2))
+    rule = _paragraph(doc, size=z(1), after=sp(8))
     border = _element('pBdr'); border.append(_element('bottom', val='single', sz=9, color='333333'))
     rule._p.get_or_add_pPr().append(border)
 
@@ -541,11 +564,11 @@ def _bilingual_panel_cover(doc, data, settings, assets):
         tr = language == 'tr'
         table = _table(doc, [5.2, 11.8])
         info, summary = table.rows[0].cells
-        _cell_style(summary, fill='F0F0F0', padding=150)
-        _paragraph(info, 'MAKALE BİLGİSİ' if tr else 'ARTICLE INFO', size=10, bold=True, after=6)
+        _cell_style(summary, fill='F0F0F0', padding=round(150 * density))
+        _paragraph(info, 'MAKALE BİLGİSİ' if tr else 'ARTICLE INFO', size=z(10), bold=True, after=sp(6))
         if cov.get('article_type'):
             # Each panel shows its own language half of "Türkçe -- English".
-            _paragraph(info, _turkish_label(cov['article_type']) if tr else _english_label(cov['article_type']), size=9, bold=True, after=5)
+            _paragraph(info, _turkish_label(cov['article_type']) if tr else _english_label(cov['article_type']), size=z(9), bold=True, after=sp(5))
         revisions = revision_dates(cov)
         dates = [('Geliş' if tr else 'Received', cov.get('received'))]
         dates += [(('Revizyon' if tr else 'Revised') + (f' {number}' if len(revisions) > 1 else ''), value)
@@ -553,19 +576,19 @@ def _bilingual_panel_cover(doc, data, settings, assets):
         dates += [('Kabul' if tr else 'Accepted', cov.get('accepted')), ('Yayın' if tr else 'Published', cov.get('published'))]
         for label, value in dates:
             if value:
-                _paragraph(info, label + ': ' + str(value), size=8.5, after=4)
+                _paragraph(info, label + ': ' + str(value), size=z(8.5), after=sp(4))
         keywords = abstract.get(language + '_kw', '').strip()
         if keywords:
-            _paragraph(info, 'Anahtar Kelimeler:' if tr else 'Keywords:', size=9, bold=True, before=5, after=2)
-            _paragraph(info, keywords, size=8.5)
+            _paragraph(info, 'Anahtar Kelimeler:' if tr else 'Keywords:', size=z(9), bold=True, before=sp(5), after=sp(2))
+            _paragraph(info, keywords, size=z(8.5))
         _paragraph(summary, 'ÖZ' if tr else settings['english_abstract_heading'].upper(),
-                   size=10, bold=True, after=6, keep=True)
+                   size=z(10), bold=True, after=sp(6), keep=True)
         for text in re.split(r'\n\s*\n', abstract.get(language + '_abs', '').strip()):
             if text:
-                p = _paragraph(summary, text, size=9, align='justify', after=3)
-                p.paragraph_format.line_spacing = 1.08
+                p = _paragraph(summary, text, size=z(9), align='justify', after=sp(3))
+                p.paragraph_format.line_spacing = 1.08 if density == 1 else 1.0
         _compact_cell(info); _compact_cell(summary)
-        _paragraph(doc, size=2, after=8)
+        _paragraph(doc, size=z(2), after=sp(8))
 
     if not english and abstract.get('tr_abs', '').strip():
         info_panel('tr')
@@ -575,15 +598,15 @@ def _bilingual_panel_cover(doc, data, settings, assets):
     corresponding = [a for a in authors if a.get('corresponding')]
     if corresponding:
         _paragraph(footer, settings['corresponding_marker'] + ' ' + ('Corresponding author: ' if english else 'Sorumlu yazar: ') +
-                   '; '.join(a['name'] + (' · ' + a['email'] if a.get('email') else '') for a in corresponding), size=8)
+                   '; '.join(a['name'] + (' · ' + a['email'] if a.get('email') else '') for a in corresponding), size=z(8))
     for label, value in [('DOI: ', cov.get('doi') if settings['doi_position'] == 'bottom' else ''),
                          ('Etik Beyan: ' if not english else 'Ethics Statement: ', cov.get('ethics')),
                          ('* ', cov.get('title_note'))]:
         if value:
-            _paragraph(footer, label + value, size=8, after=1)
+            _paragraph(footer, label + value, size=z(8), after=sp(1))
     if settings['citation_position'] == 'footer':
-        _citation_paragraph(footer, data, settings, size=8, after=1)
-    _licence_notes(footer, settings, assets, size=8)
+        _citation_paragraph(footer, data, settings, size=z(8), after=sp(1))
+    _licence_notes(footer, settings, assets, size=z(8))
     _finish_cover_footer(doc, footer, original, settings, data)
 
 
@@ -879,6 +902,7 @@ def _body(doc, data, settings, figures):
 def generate_docx_from_form(data: dict, figures: dict, journal_settings: dict | None = None,
                             assets: dict | None = None) -> bytes:
     settings = normalize_settings(journal_settings)
+    data = titles_in_display_order(data, settings)
     document = Document()
     _setup(document, settings, data)
     # A paragraph before a leading cover table anchors section/page fields in

@@ -2,7 +2,7 @@
 
 <img src="../static/brand.svg" alt="AI-ditor Plus A+ logosu" width="88" height="88">
 
-**Sürüm 2.4.4 için hazırlanmıştır.** Bu kılavuz, AI-ditor Plus'ı ilk kez kullanacak bir dergi editörünün kurulumdan Word/PDF çıktısına kadar bütün adımları tek başına tamamlayabilmesi için yazılmıştır. Ekran görüntüleri doğrudan uygulamadan alınmıştır; içlerindeki dergi, yazar, logo ve makale bilgileri **tamamen kurgusaldır**.
+**Sürüm 2.4.5 için hazırlanmıştır.** Bu kılavuz, AI-ditor Plus'ı ilk kez kullanacak bir dergi editörünün kurulumdan Word/PDF çıktısına kadar bütün adımları tek başına tamamlayabilmesi için yazılmıştır. Ekran görüntüleri doğrudan uygulamadan alınmıştır; içlerindeki dergi, yazar, logo ve makale bilgileri **tamamen kurgusaldır**.
 
 ---
 
@@ -37,6 +37,9 @@ Bu sürümdeki yenilikler, uygulamayı kullanan editörlerin geri bildirimleriyl
 | **Word aktarımında başlık dili:** Türkçe ve İngilizce başlıklar, Word dosyasındaki sıradan bağımsız olarak doğru alanlara yerleşir. | [6.2 Word içe aktarma](#62-word-makalesini-içe-aktarma) |
 | **Kısa yazar:** Alana yanlışlıkla yıl yazılsa bile atıfta yıl tekrarlanmaz. | [6.3](#63-kapak-sayfası-bilgileri-1) |
 | **2.4.2 — Zotero/Mendeley/EndNote atıfları:** Word'e alan veya içerik denetimi olarak eklenmiş metin içi atıflar artık içe aktarılıyor ve kaynakçaya bağlanıyor. | [5.6](#56-atıf-bağlantıları-06-ve-kaydetme) |
+| **2.4.5 — Formüller:** Word'deki üst/alt simgeler (σ², Rₜ) ve denklem düzenleyicisiyle yazılmış formüller artık içe aktarılıyor; PDF ve Word çıktısında üst/alt simge olarak yazılıyor. | [6.6](#66-makale-bölümleri-4) |
+| **2.4.5 — Makale dili:** İngilizce makalelerde “Makale dili: İngilizce” seçildiğinde İngilizce başlık ana başlık olur; Word içe aktarımı dili kendisi belirler. | [6.3](#63-kapak-sayfası-bilgileri-1) |
+| **2.4.5 — Word kapağı tek sayfada:** İki dilli kutulu kapak Word çıktısında da *Sıkı/Çok sıkı* yerleşime göre küçülür. | [6.3](#63-kapak-sayfası-bilgileri-1) |
 | **2.4.4 — Tablo ve şekil etiketleri:** Türkçe makalelerin PDF çıktısında başlıklar “Tablo 1.” / “Şekil 1.” olarak yazılır; Word'ün *Resim Yazısı Ekle* ile oluşturulan “Tablo 2.1” ve “Çizelge 1” gibi başlıklar da tanınır. | [6.2](#62-word-makalesini-içe-aktarma), [6.7](#67-şekil-ve-tablolar-5) |
 | **2.4.3 — DOI Word'den alınır:** Makale Word dosyasının baş kısmında veya üst/alt bilgisinde “DOI: 10…” ya da doi.org bağlantısı varsa DOI alanı içe aktarımda doldurulur. | [6.2](#62-word-makalesini-içe-aktarma) |
 | **2.4.3 — Kelime bölme ve sorumlu yazar:** PDF çıktısında satır sonunda kelime bölme kapatılabilir; sorumlu yazar satırında yalnızca ad ve e-posta gösterilebilir. | [5.3](#53-yerleşim-ve-tipografi-03), [5.4](#54-dipnot-ve-lisans-04) |
@@ -223,7 +226,7 @@ Sağdaki **Canlı tasarım taslağı**, logonuzun, renginizin ve dergi adınız�
 
 ![Yerleşim ve tipografi ayarları](images/kilavuz/06-sayfa-tasarimi.png)
 
-- **Yazı tipi:** Palatino Linotype, Times New Roman, Century, Calibri, Sans Serif veya Latin Modern. LaTeX çıktısında Overleaf uyumlu eşdeğerleri kullanılır.
+- **Yazı tipi:** Palatino Linotype, Times New Roman, Century, Calibri, Sans Serif veya Latin Modern. LaTeX çıktısında Overleaf uyumlu, ücretsiz eşdeğerleri kullanılır: Palatino → *TeX Gyre Pagella*, Times New Roman → *TeX Gyre Termes*, Century → *TeX Gyre Bonum*, Sans Serif → *TeX Gyre Heros*, Calibri → *Carlito*, Latin Modern → *Latin Modern Roman*. PDF'i Acrobat gibi bir programda düzeltecekseniz [9. bölümdeki](#9-sık-sorulan-sorular-ve-sorun-giderme) yazı tipi notuna bakın.
 - **Gövde puntosu:** 10, 11 veya 12 punto.
 - **Vurgu rengi:** Başlık bandı, başlıklar ve çizgilerde kullanılan renk. Renk kutusuna tıklayarak seçin.
 - **Kapak üst yerleşimi:** Kapak başlığının yapısı. Şablon seçince otomatik ayarlanır; isterseniz şablondan bağımsız değiştirebilirsiniz.
@@ -354,7 +357,8 @@ Uygulama başlıkları, Türkçe/İngilizce özetleri ve anahtar kelimeleri, bö
 
 | Alan | Açıklama |
 | --- | --- |
-| **Türkçe Başlık / İngilizce Başlık** | Word'den aktarılır; gerekirse düzeltin. |
+| **Makale dili** | Makalenin yazıldığı dil: *Türkçe makale* (varsayılan) veya *İngilizce makale*. Ana başlık bu dildeki başlıktır; diğer başlık ikinci başlık olarak altında gösterilir. Word içe aktarımı, metnin dilinden bu seçimi kendisi yapar; kontrol edin. *Yalnızca İngilizce* yayın yapan dergilerde bu seçim gerekmez. |
+| **Türkçe Başlık / İngilizce Başlık** | Her başlığı **kendi dilinin** alanına yazın; İngilizce bir makalenin İngilizce başlığını Türkçe Başlık alanına yazmayın. Alan etiketleri, seçili makale diline göre hangisinin ana başlık olduğunu gösterir. Word'den aktarılır; gerekirse düzeltin. |
 | **Kısa Başlık** | Üst bilgilerdeki `{kisa_baslik}` alanında kullanılır (ör. *Kırsal Turizmde Dijital Tanıtım*). Boş bırakılırsa makale başlığı kullanılır. |
 | **Yıl, Cilt, Sayı** | Künyede ve üst bilgilerde kullanılır. |
 | **Başlangıç Sayfası** | Sayfa numaraları bu değerden başlar; tek/çift üst bilgiler de buna göre belirlenir. |
@@ -397,6 +401,7 @@ Her bölüm bir başlık, bir düzey ve bir metin alanından oluşur.
 - **Düzey:** *Ana Bölüm*, *Alt Bölüm* veya *Alt-Alt* bölüm. Başlık numaralandırması ve büyüklüğü buna göre oluşturulur.
 - **Sıralama:** Soldaki tutamaç simgesinden (⋮⋮) tutup sürükleyin. Klavye kullanıyorsanız tutamaca odaklanıp **↑ / ↓** tuşlarıyla taşıyın. Şekil ve tablo bağlantıları bölüm adı veya sırası değişse de korunur.
 - **Paragraflar:** Paragrafları boş bir satırla ayırın.
+- **Formüller, üst ve alt simgeler:** Word'deki üst simgeler (σ², x³), alt simgeler (Rₜ, H₂O) ve Word'ün denklem düzenleyicisiyle yazılmış formüller içe aktarımda korunur. Metin alanında üst simge `<sup>…</sup>`, alt simge `<sub>…</sub>` olarak görünür (ör. `σ<sup>2</sup>`, `R<sub>t</sub>`); PDF ve Word çıktısında gerçek üst/alt simge olarak yazılır. Bu işaretleri kendiniz de yazabilir, Word'den kopyalayıp yapıştırabilirsiniz. Denklemler okunabilir tek satırlık metne çevrilir (ör. kesir `a/(b+c)`, toplam `∑<sub>i=1</sub><sup>n</sup>`, kök `√h`); çok satırlı veya matris içeren karmaşık denklemleri çıktıda kontrol edin, gerekirse görsel olarak ekleyin. Yunan harfleri ve matematik sembolleri PDF'te matematik yazı tipiyle yazılır.
 - **Word'den yapıştırma:** Bir metin alanına Word'den kopyaladığınız metin ve tabloları birlikte yapıştırabilirsiniz; tablolar metindeki sırasına göre otomatik olarak *Şekil ve Tablolar* bölümüne eklenir.
 - **Bölüm Ekle** yeni bölüm açar; çöp kutusu simgesi bölümü siler.
 
@@ -529,7 +534,7 @@ Word'deki başlıkların *Başlık 1/2/3* stilleriyle biçimlendirildiğinden em
 Yazar ve tarih bilgileri Word dosyalarında standart bir yerde bulunmadığından elle girilmelidir. DOI yalnızca makalenin baş kısmında veya üst/alt bilgisinde “DOI:” etiketiyle ya da doi.org bağlantısıyla yazılmışsa otomatik alınır; aksi hâlde Kapak bilgilerine elle girin ([6.3](#63-kapak-sayfası-bilgileri-1), [6.4](#64-yazarlar-2)).
 
 **İlk sayfa taşıyor, özet ikinci sayfaya kayıyor.**
-Kapak bilgilerinde **İlk sayfa yerleşimi** ayarını *Sıkı* veya *Çok sıkı* yapın. Dergi ayarlarında **Kapak dipnot düzeni** için *Kısa* veya *Sade* seçeneği de ilk sayfada yer açar.
+Kapak bilgilerinde **İlk sayfa yerleşimi** ayarını *Sıkı* veya *Çok sıkı* yapın. 2.4.5 ve sonrasında bu ayar iki dilli kutulu kapağın Word çıktısında da yazı boyutlarını ve boşlukları küçültür. Dergi ayarlarında **Kapak dipnot düzeni** için *Kısa* veya *Sade* seçeneği de ilk sayfada yer açar.
 
 **Bazı atıflar kaynakçaya bağlanmadı.**
 Zotero, Mendeley veya EndNote ile hazırlanmış bir makaleyi 2.4.2'den eski bir sürümle aktardıysanız atıfların bir kısmı metne hiç aktarılmamış olabilir; uygulamayı güncelleyip Word dosyasını yeniden içe aktarın. Atıf eşleştirmesi APA yazar–yıl biçimini destekler. Aynı yazar ve yıla ait birden fazla kayıt, numaralı atıf stilleri ve standart dışı kaynak biçimleri otomatik eşleştirilemeyebilir. Her kaynağın kaynakçada ayrı satırda olduğundan emin olun. Bağlanmayan atıflar metinde olduğu gibi kalır; içerik kaybı olmaz.
@@ -539,6 +544,9 @@ LibreOffice çift sayıdan başlayan belgelerde tek/çift düzenini farklı yoru
 
 **Sayfa aralığında son sayfa yerine “…” veya “??” görünüyor.**
 Bitiş sayfası boş bırakıldığında son sayfa otomatik hesaplanır. Word'de alanları güncelleyin (tümünü seçip **F9** / Mac'te **Fn + F9**). Overleaf'te **Recompile** düğmesine bir kez daha tıklayın; LaTeX son sayfayı ikinci derlemede yerleştirir.
+
+**PDF'te düzeltme yaparken aynı yazı tipi bulunamıyor.**
+PDF'e yazı tipinin yalnızca kullanılan harfleri gömülür; Acrobat gibi programlar yeni metin eklerken yazı tipinin bilgisayarınızda kurulu olmasını ister. AI-ditor Plus PDF'te ücretsiz TeX Gyre yazı tiplerini kullanır (bkz. [5.3](#53-yerleşim-ve-tipografi-03)). Seçtiğiniz yazı tipinin karşılığını (ör. *TeX Gyre Pagella* veya *TeX Gyre Termes*) GUST e-foundry'nin TeX Gyre sayfasından ücretsiz indirip kurduğunuzda Acrobat aynı yazı tipiyle düzeltme yapabilir. Daha güvenli yol, düzeltmeyi AI-ditor Plus'taki makale kaydında yapıp PDF'i yeniden oluşturmaktır; böylece kayıt ile PDF aynı kalır.
 
 **Overleaf'te derleme hata veriyor.**
 **Menu → Compiler** ayarının **XeLaTeX** olduğundan emin olun. ZIP'i açmadan, olduğu gibi **Upload Project** ile yükleyin.
