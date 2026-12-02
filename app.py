@@ -31,7 +31,7 @@ from page_furniture import TOKENS, RUNNING_DEFAULTS
 from docx_export import generate_docx_from_form, DOCX_MIME
 from formatter import generate_latex_from_form, extract_form_data_from_docx, _normalize_table_model
 
-APP_VERSION = '2.4.3'
+APP_VERSION = '2.4.4'
 
 
 def resource_path(relative_path):
@@ -144,7 +144,7 @@ def validate_form(data, draft=False):
     for ft in data.get('figtables', []):
         if ft.get('type') not in {'figure', 'table'}:
             raise ValueError('Şekil/tablo türü geçersiz.')
-        if not draft and not re.fullmatch(r'[A-Za-z0-9_-]{1,40}', str(ft.get('number', '1'))):
+        if not draft and not re.fullmatch(r'[A-Za-z0-9_.-]{1,40}', str(ft.get('number', '1'))):
             raise ValueError('Şekil/tablo numarası geçersiz.')
         if ft.get('section_id') is not None and not isinstance(ft['section_id'], (str, int)):
             raise ValueError('Şekil/tablo bölüm kimliği geçersiz.')

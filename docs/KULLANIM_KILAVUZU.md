@@ -2,7 +2,7 @@
 
 <img src="../static/brand.svg" alt="AI-ditor Plus A+ logosu" width="88" height="88">
 
-**Sürüm 2.4.3 için hazırlanmıştır.** Bu kılavuz, AI-ditor Plus'ı ilk kez kullanacak bir dergi editörünün kurulumdan Word/PDF çıktısına kadar bütün adımları tek başına tamamlayabilmesi için yazılmıştır. Ekran görüntüleri doğrudan uygulamadan alınmıştır; içlerindeki dergi, yazar, logo ve makale bilgileri **tamamen kurgusaldır**.
+**Sürüm 2.4.4 için hazırlanmıştır.** Bu kılavuz, AI-ditor Plus'ı ilk kez kullanacak bir dergi editörünün kurulumdan Word/PDF çıktısına kadar bütün adımları tek başına tamamlayabilmesi için yazılmıştır. Ekran görüntüleri doğrudan uygulamadan alınmıştır; içlerindeki dergi, yazar, logo ve makale bilgileri **tamamen kurgusaldır**.
 
 ---
 
@@ -37,6 +37,7 @@ Bu sürümdeki yenilikler, uygulamayı kullanan editörlerin geri bildirimleriyl
 | **Word aktarımında başlık dili:** Türkçe ve İngilizce başlıklar, Word dosyasındaki sıradan bağımsız olarak doğru alanlara yerleşir. | [6.2 Word içe aktarma](#62-word-makalesini-içe-aktarma) |
 | **Kısa yazar:** Alana yanlışlıkla yıl yazılsa bile atıfta yıl tekrarlanmaz. | [6.3](#63-kapak-sayfası-bilgileri-1) |
 | **2.4.2 — Zotero/Mendeley/EndNote atıfları:** Word'e alan veya içerik denetimi olarak eklenmiş metin içi atıflar artık içe aktarılıyor ve kaynakçaya bağlanıyor. | [5.6](#56-atıf-bağlantıları-06-ve-kaydetme) |
+| **2.4.4 — Tablo ve şekil etiketleri:** Türkçe makalelerin PDF çıktısında başlıklar “Tablo 1.” / “Şekil 1.” olarak yazılır; Word'ün *Resim Yazısı Ekle* ile oluşturulan “Tablo 2.1” ve “Çizelge 1” gibi başlıklar da tanınır. | [6.2](#62-word-makalesini-içe-aktarma), [6.7](#67-şekil-ve-tablolar-5) |
 | **2.4.3 — DOI Word'den alınır:** Makale Word dosyasının baş kısmında veya üst/alt bilgisinde “DOI: 10…” ya da doi.org bağlantısı varsa DOI alanı içe aktarımda doldurulur. | [6.2](#62-word-makalesini-içe-aktarma) |
 | **2.4.3 — Kelime bölme ve sorumlu yazar:** PDF çıktısında satır sonunda kelime bölme kapatılabilir; sorumlu yazar satırında yalnızca ad ve e-posta gösterilebilir. | [5.3](#53-yerleşim-ve-tipografi-03), [5.4](#54-dipnot-ve-lisans-04) |
 | **2.4.2 — Önerilen atıf:** Atıfın sonuna DOI eklenir; atıfta derginin Türkçe veya İngilizce adı seçilebilir (varsayılan: Türkçe). | [5.4](#54-dipnot-ve-lisans-04) |
@@ -343,6 +344,8 @@ Uygulama başlıkları, Türkçe/İngilizce özetleri ve anahtar kelimeleri, bö
 
 > **İpucu:** Word dosyasında bölüm başlıkları için Word'ün *Başlık 1/2/3* stillerini, makale başlığı için *Konu Başlığı* stilini kullanmak aktarımın doğruluğunu artırır. Özet bölümlerinin “Öz/Özet” ve “Abstract” başlıklarıyla, anahtar kelime satırlarının “Anahtar Kelimeler:” ve “Keywords:” ifadeleriyle başlaması da aktarımı kolaylaştırır.
 
+**Tablo ve şekil başlıkları:** Başlıkları Word'de **Başvurular → Resim Yazısı Ekle** ile ya da elle “Tablo 1. Başlık”, “Şekil 1: Başlık” biçiminde yazabilirsiniz; ikisi de tanınır. Tablo başlığını tablonun **hemen üstüne**, şekil başlığını şeklin **hemen altına** (veya hemen üstüne) koyun; araya boş olmayan başka bir paragraf girmemelidir. Tanınan etiketler: *Tablo, Çizelge, Table* (tablo) ve *Şekil, Resim, Görsel, Grafik, Figure* (şekil). Bölüm numaralı başlıklar (“Tablo 2.1”) da desteklenir. Tanınan başlık, *Şekil ve Tablolar* bölümündeki ilgili öğenin *Türkçe Başlık* (İngilizce etiketlerde *English Caption*) alanına yazılır, öğe de başlıktan önceki paragrafın ardına yerleştirilir. Başlık tanınmadıysa bir metin paragrafı olarak kalır; bu durumda başlığı öğenin alanına elle girin.
+
 İçe aktarmadan sonra aşağıdaki yedi bölümü sırayla kontrol edin. Her bölümün başlığına tıklayarak bölümü açıp kapatabilirsiniz.
 
 ### 6.3 Kapak sayfası bilgileri (1)
@@ -410,7 +413,7 @@ Alt kısımdaki üç düğmeyle yeni öğe eklenir:
 Her öğe için:
 
 1. **Tür ve No:** Şekil/Tablo ve numarası (otomatik verilir, değiştirilebilir).
-2. **Türkçe Başlık / English Caption:** Çıktıda “Tablo 1. … / …” biçiminde gösterilir.
+2. **Türkçe Başlık / English Caption:** Çıktıda “Tablo 1. … / …” biçiminde gösterilir. Etiket makalenin diline göre yazılır: Türkçe makalelerde *Tablo/Şekil*, *Yalnızca İngilizce* modunda *Table/Figure*. Başlık alanına “Tablo 1” etiketini yazmayın; yalnızca başlık metnini girin.
 3. **Yerleştirme:** Öğenin hangi **bölümde** ve **hangi paragraftan sonra** yer alacağını seçin. Paragraf için o paragrafın ilk birkaç kelimesini yazmanız yeterlidir; bu metin makaleye eklenmez, yalnızca konumu bulmak için kullanılır. Paragraf bulunamazsa öğe bölümün sonuna yerleştirilir.
 4. **Tablo araç çubuğu:** Kalın / italik / altı çizili, hizalama, hücre ve yazı rengi, *Başlık satırı*, *Sağla birleştir*, *Hücreyi böl*, satır/sütun ekleme ve silme, *Biçimi temizle*. Bir hücreye tıklayıp Word'deki gibi yazabilirsiniz.
 5. **Punto ve Sayfaya böl:** Tablo yazı boyutu ve uzun tabloların sayfalara bölünmesine izin verme.
