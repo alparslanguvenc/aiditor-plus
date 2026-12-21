@@ -3,7 +3,8 @@
 Uses fictional sample data only (journal, authors, logo, article). Requires Playwright Chromium:
     python -m playwright install chromium
     python scripts/guide_screenshots.py
-Add `--pdf-engine /path/to/xelatex` (or tectonic) to also render the compiled cover example.
+Add `--pdf-engine /path/to/xelatex` (or tectonic) to also render the cover example; see
+scripts/cover_example.py to render it from Microsoft Word instead.
 """
 import argparse
 import copy
@@ -201,36 +202,18 @@ def capture(url, work, out):
 
 
 def cover_example(engine, work, out):
-    """Compile a bilingual-panel cover that shows the 2.4 cover options."""
-    import pypdfium2
-    from formatter import generate_latex_from_form
-    from journal_templates import TEMPLATES
-    from test_formatter_templates import sample_article
-    data = sample_article()
-    data['cover'].update(start_page='45', end_page='', short_title='Açık İş Akışları',
-                         article_type='Araştırma Makalesi -- Research Article',
-                         revisions='01.05.2026\n15.06.2026', author_short='Örnek & Smith')
-    settings = {**next(item['settings'] for item in TEMPLATES if item['id'] == 'bilingual_panel'),
-                'journal_name_tr': 'Örnek Sosyal Araştırmalar Dergisi',
-                'journal_name_en': 'Journal of Sample Social Research', 'issn_online': '1234-5678',
-                'journal_url': 'https://example.org/osad',
-                'footer_text': 'Bu makale CC BY 4.0 lisansı ile yayımlanmaktadır.',
-                'citation_position': 'below_authors', 'footer_text_align': 'right'}
+    """Compile the fictional bilingual-panel cover of scripts/cover_example.py with LaTeX."""
+    sys.path.insert(0, str(ROOT / 'scripts'))
+    import cover_example as example
     folder = work / 'cover'
-    folder.mkdir()
-    shutil.copy(work / 'ornek_logo.png', folder / 'journal_logo.png')
-    shutil.copy(ROOT / 'ccby.png', folder / 'license_logo.png')
-    (folder / 'main.tex').write_text(generate_latex_from_form(copy.deepcopy(data), {}, settings), encoding='utf-8')
+    example.write_tex(folder)
     if 'tectonic' in Path(engine).name:
         subprocess.run([engine, '-k', 'main.tex'], cwd=folder, check=True, capture_output=True, timeout=600)
     else:
         for _ in range(2):  # the second pass resolves the automatic last page
             subprocess.run([engine, '-interaction=nonstopmode', '-halt-on-error', 'main.tex'],
                            cwd=folder, check=True, capture_output=True, timeout=600)
-    pdf = pypdfium2.PdfDocument(str(folder / 'main.pdf'))
-    page = pdf[0]
-    page.render(scale=2.2).to_pil().save(out / '21-iki-dilli-kapak-ornegi.png')
-    page.close(); pdf.close()
+    example.present(folder / 'main.pdf', out / '21-iki-dilli-kapak-ornegi.png')
 
 
 def optimise(out, max_width, since=0.0):

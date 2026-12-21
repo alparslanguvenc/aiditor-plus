@@ -45,7 +45,7 @@ Bu sürümdeki yenilikler, uygulamayı kullanan editörlerin geri bildirimleriyl
 | **2.4.3 — Kelime bölme ve sorumlu yazar:** PDF çıktısında satır sonunda kelime bölme kapatılabilir; sorumlu yazar satırında yalnızca ad ve e-posta gösterilebilir. | [5.3](#53-yerleşim-ve-tipografi-03), [5.4](#54-dipnot-ve-lisans-04) |
 | **2.4.2 — Önerilen atıf:** Atıfın sonuna DOI eklenir; atıfta derginin Türkçe veya İngilizce adı seçilebilir (varsayılan: Türkçe). | [5.4](#54-dipnot-ve-lisans-04) |
 
-Aşağıdaki örnek ilk sayfa, iki dilli kutulu kapakta bu yeniliklerin birlikte kullanımını gösterir: makale türü her panelde kendi dilinde, revizyon ve yayın tarihleri sol panelde, önerilen atıf yazar bilgileriyle özetler arasında, lisans metni ve görseli sağda; sayfa aralığı (45–46) otomatik hesaplanmıştır.
+Aşağıdaki örnek ilk sayfa (2.4.5 Word çıktısı, kurgusal dergi ve makale), iki dilli kutulu kapakta bu yeniliklerin birlikte kullanımını gösterir: makale türü her panelde kendi dilinde, revizyon ve yayın tarihleri sol panelde, DOI bağlantılı ve derginin Türkçe adını kullanan önerilen atıf yazar bilgileriyle özetler arasında, sorumlu yazar satırında yalnızca ad ve e-posta, lisans metni ve görseli sağda.
 
 ![2.4 yenilikleriyle iki dilli kutulu kapak örneği](images/kilavuz/21-iki-dilli-kapak-ornegi.png)
 

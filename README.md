@@ -60,7 +60,7 @@ Bu sürümdeki yenilikler, uygulamayı kullanan editörlerin geri bildirimleriyl
 - **Lisans metni hizası:** Sabit lisans metni ve lisans görseli ilk sayfanın altında sola, ortaya veya sağa hizalanabilir.
 - **Daha akıllı Word aktarımı:** Türkçe ve İngilizce makale başlıkları, Word dosyasındaki sıradan bağımsız olarak doğru alanlara yerleşir.
 
-![İki dilli kutulu kapak — 2.4 yenilikleriyle örnek ilk sayfa](docs/images/kilavuz/21-iki-dilli-kapak-ornegi.png)
+![İki dilli kutulu kapak — 2.4.5 Word çıktısıyla kurgusal örnek ilk sayfa](docs/images/kilavuz/21-iki-dilli-kapak-ornegi.png)
 
 Ayrıntılar için [Kullanım Kılavuzu](docs/KULLANIM_KILAVUZU.md)'na ve [sürüm notlarına](CHANGELOG.md) bakın.
 
